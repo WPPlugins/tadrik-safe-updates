@@ -39,7 +39,7 @@ final class Tadrik_Safe_Updates_License {
 	}
 
 	/**
-	 * Where "See Pro" goes.
+	 * Where "See Pro" goes (checkout is Freemius; prices are shown excl. VAT where applicable).
 	 *
 	 * @return string
 	 */
@@ -47,7 +47,7 @@ final class Tadrik_Safe_Updates_License {
 		try {
 			$fs = self::fs();
 			if ( $fs && method_exists( $fs, 'get_upgrade_url' ) ) {
-				return (string) $fs->get_upgrade_url();
+				return (string) $fs->get_upgrade_url( 'monthly' );
 			}
 		} catch ( \Throwable $e ) {
 			return 'https://tadrik.com/safe-updates/';
@@ -56,19 +56,11 @@ final class Tadrik_Safe_Updates_License {
 	}
 
 	/**
-	 * Where "Try Pro free" goes.
+	 * True when Pro can be bought from here (Freemius is set up). Until then nothing about Pro is shown.
 	 *
-	 * @return string
+	 * @return bool
 	 */
-	public static function trial_url() {
-		try {
-			$fs = self::fs();
-			if ( $fs && method_exists( $fs, 'get_trial_url' ) ) {
-				return (string) $fs->get_trial_url();
-			}
-		} catch ( \Throwable $e ) {
-			return self::upgrade_url();
-		}
-		return self::upgrade_url();
+	public static function can_buy() {
+		return (bool) self::fs();
 	}
 }

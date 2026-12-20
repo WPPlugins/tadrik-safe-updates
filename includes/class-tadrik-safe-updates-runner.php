@@ -109,18 +109,18 @@ final class Tadrik_Safe_Updates_Runner {
 		}
 		$statuses = array_keys( wc_get_order_statuses() );
 		$statuses[] = 'wc-checkout-draft';
-		$meta  = array( 'key' => Tadrik_Safe_Updates_Probe_Mode::ORDER_META );
+		// meta_key / meta_value work with both order stores; meta_query only works with the newer one.
 		$query = array(
-			'limit'      => 50,
-			'status'     => $statuses,
-			'return'     => 'ids',
-			'meta_query' => array( $meta ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+			'limit'    => 50,
+			'status'   => $statuses,
+			'return'   => 'ids',
+			'meta_key' => Tadrik_Safe_Updates_Probe_Mode::ORDER_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 		);
 		if ( '' !== (string) $run_id ) {
-			$query['meta_query'][0]['value'] = (string) $run_id;
+			$query['meta_value'] = (string) $run_id; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 		} else {
-			$query['meta_query'][0]['compare'] = 'EXISTS';
-			$query['date_created']             = '<' . ( time() - (int) $min_age );
+			$query['meta_compare'] = 'EXISTS';
+			$query['date_created'] = '<' . ( time() - (int) $min_age );
 		}
 		$ids = wc_get_orders( $query );
 		$deleted = 0;

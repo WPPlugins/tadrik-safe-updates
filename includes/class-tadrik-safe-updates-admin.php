@@ -179,6 +179,14 @@ final class Tadrik_Safe_Updates_Admin {
 		echo '<tr><th scope="row">' . esc_html__( 'Daily test', 'tadrik-safe-updates' ) . '</th><td><label><input type="checkbox" name="tsu[daily]" value="1"' . checked( ! empty( $s['daily'] ), true, false ) . '> ' . esc_html__( 'Also test checkout once a day and email when something stopped working', 'tadrik-safe-updates' ) . '</label></td></tr>';
 
 		echo '</tbody></table>';
+
+		// Collapsed "More options": printed only when a feature has something to show.
+		ob_start();
+		do_action( 'tadrik_safe_updates_more_options' );
+		$more = ob_get_clean();
+		if ( '' !== trim( $more ) ) {
+			echo '<details class="tsu-more"><summary><strong>' . esc_html__( 'More options', 'tadrik-safe-updates' ) . '</strong></summary>' . $more . '</details>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each feature escapes its own output.
+		}
 		submit_button( __( 'Save settings', 'tadrik-safe-updates' ) );
 		echo '</form>';
 

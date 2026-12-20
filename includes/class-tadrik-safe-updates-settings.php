@@ -32,7 +32,9 @@ final class Tadrik_Safe_Updates_Settings {
 			'enabled'               => 1,
 			'emails'                => '',
 			'cancel_without_backup' => 1,
-			'daily'                 => 1,
+			// Off for a new install: the daily test email stays off until the checkout-guard service is live.
+			// A store that already saved its settings keeps what it chose (array_merge in get()).
+			'daily'                 => 0,
 		);
 	}
 
@@ -67,6 +69,8 @@ final class Tadrik_Safe_Updates_Settings {
 			'cancel_without_backup' => empty( $input['cancel_without_backup'] ) ? 0 : 1,
 			'daily'                 => empty( $input['daily'] ) ? 0 : 1,
 		);
+		// More options add their own fields (for example Pro team alerts).
+		$settings = apply_filters( 'tadrik_safe_updates_save_settings', $settings, $input );
 		update_option( self::OPTION, $settings );
 		return $settings;
 	}

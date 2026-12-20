@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name:          Tadrik Safe Updates
- * Description:          Tests your checkout after every plugin and theme update and rolls the update back if checkout breaks.
- * Version:              0.1.3
+ * Plugin Name:          Tadrik Monitor
+ * Description:          Keeps your checkout running: tests checkout after every plugin and theme update and rolls the update back if it breaks, and (optional) emails customers a link to finish a failed or unfinished payment.
+ * Version:              1.2.0
  * Requires at least:    6.5
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -25,7 +25,7 @@ if ( defined( 'TADRIK_SAFE_UPDATES_VERSION' ) ) {
 	return;
 }
 
-define( 'TADRIK_SAFE_UPDATES_VERSION', '0.1.3' );
+define( 'TADRIK_SAFE_UPDATES_VERSION', '1.2.0' );
 define( 'TADRIK_SAFE_UPDATES_FILE', __FILE__ );
 define( 'TADRIK_SAFE_UPDATES_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TADRIK_SAFE_UPDATES_URL', plugin_dir_url( __FILE__ ) );
@@ -66,6 +66,12 @@ function tadrik_safe_updates_activate() {
 function tadrik_safe_updates_deactivate() {
 	wp_clear_scheduled_hook( 'tadrik_safe_updates_daily' );
 	wp_clear_scheduled_hook( 'tadrik_safe_updates_baseline' );
+	wp_clear_scheduled_hook( 'tadrik_safe_updates_quiet' );
+	// The Payment Recovery module's schedules, unless the separate Payment Recovery plugin is running and owns them.
+	if ( ! defined( 'TADRIK_PAYMENT_RECOVERY_VERSION' ) ) {
+		wp_clear_scheduled_hook( 'tadrik_payment_recovery_scan' );
+		wp_clear_scheduled_hook( 'tadrik_payment_recovery_weekly' );
+	}
 }
 
 add_action( 'before_woocommerce_init', 'tadrik_safe_updates_declare_compatibility' );
@@ -109,6 +115,6 @@ function tadrik_safe_updates_missing_woocommerce_notice() {
 		return;
 	}
 	echo '<div class="notice notice-error"><p>';
-	echo esc_html__( 'Tadrik Safe Updates needs WooCommerce. Install and activate WooCommerce to use it.', 'tadrik-safe-updates' );
+	echo esc_html__( 'Tadrik Monitor needs WooCommerce. Install and activate WooCommerce to use it.', 'tadrik-safe-updates' );
 	echo '</p></div>';
 }

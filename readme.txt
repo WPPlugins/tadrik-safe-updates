@@ -1,10 +1,10 @@
-=== Tadrik Safe Updates – Roll Back Updates That Break Checkout for WooCommerce ===
+=== Tadrik Monitor – Roll Back Updates That Break Checkout for WooCommerce ===
 Contributors: tadrik
-Tags: rollback, updates, checkout, auto updates, woocommerce
+Tags: rollback, updates, checkout, failed payments, woocommerce
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.3
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Places a test order after every plugin and theme update. If checkout broke, the 
 
 A plugin update that breaks checkout usually goes unnoticed until a customer complains, hours or days later. The rest of the store looks fine, so uptime monitors stay green while every order fails.
 
-Tadrik Safe Updates tests your checkout right after each update. Before the update it saves a copy of the current version. After the update it places a test order through your checkout. If something that worked before the update stops working, it puts the previous version back, tests again, and emails you what broke. Automatic updates then skip that broken version, and the Plugins screen warns before you install it by hand; a newer version is updated and tested the same way.
+Tadrik Monitor (Safe Updates) tests your checkout right after each update. Before the update it saves a copy of the current version. After the update it places a test order through your checkout. If something that worked before the update stops working, it puts the previous version back, tests again, and emails you what broke. Automatic updates then skip that broken version, and the Plugins screen warns before you install it by hand; a newer version is updated and tested the same way.
 
 It covers updates from the Plugins and Updates screens (one or many at once), WordPress's automatic background updates, and WP-CLI.
 
@@ -36,8 +36,9 @@ If an update makes a payment method disappear from checkout (say bank transfer o
 
 **Also included**
 
-* A daily checkout test that emails you when something stopped working (on by default; can be turned off).
-* "Run a test now" and an update log under WooCommerce > Safe Updates.
+* An optional daily checkout test that emails you when something stopped working. It is off by default; turn it on under WooCommerce > Monitor > Settings. A store that already saved this setting keeps its choice.
+* **Payment Recovery** (optional module, off until you switch it on under Modules): emails a customer whose payment failed or was never finished one link that opens their order ready to pay, and keeps the order payable for a few days. Free: one reminder per order. Pro (a paid licence, excl. VAT where applicable): up to 3 reminders, other ways to pay after a declined card, an optional discount on the last reminder, why payments fail, and a weekly report. If you already use the separate Tadrik Payment Recovery plugin, its settings carry over here; deactivate the separate plugin to let the module take over.
+* "Run a test now" and an update log under WooCommerce > Monitor.
 * Alerts to any email addresses you choose, so the developer who looks after the store hears about it first.
 
 **What it does not do**
@@ -48,16 +49,28 @@ If an update makes a payment method disappear from checkout (say bank transfer o
 * Rollback puts back the plugin or theme files, not the database.
 * WordPress core and translation updates are not touched.
 
-Free, no account, no outside service: everything runs on your own store.
+Free, no account, no outside service: everything runs on your own store. The free plugin has no upgrade banners.
 
 == Installation ==
 
 1. Make sure WooCommerce is installed and active.
-2. Under Plugins > Add New, search for "Tadrik Safe Updates", then install and activate it. Or upload the zip under Plugins > Add New > Upload Plugin.
-3. Open WooCommerce > Safe Updates and press "Run a test now". All checks should pass; that test is what the next update is compared with.
+2. Under Plugins > Add New, search for "Tadrik Monitor", then install and activate it. Or upload the zip under Plugins > Add New > Upload Plugin.
+3. Open WooCommerce > Monitor and press "Run a test now". All checks should pass; that test is what the next update is compared with.
 4. Optional: under Settings, add the email addresses that should get alerts.
 
 == Frequently Asked Questions ==
+
+= How can I check whether WooCommerce checkout is working? =
+
+Place a test order, not just a page view. A checkout page can load normally while no order can be paid. Open WooCommerce > Monitor and press "Run a test now": it loads the home page, adds a hidden test item to a cart, checks the checkout form and places a test order that takes no money.
+
+= What should I monitor after plugin updates? =
+
+Check that the home page and checkout load, the checkout form is there, your payment methods are still offered and an order can be placed. Tadrik Monitor compares these with the result from before the update. Also check emails, shipping rates and anything that only runs in the browser yourself.
+
+= Is this the same as an uptime monitor? =
+
+No. An uptime monitor asks from outside whether a page answers, so it can stay green while orders fail. Tadrik Monitor tests checkout from inside your store after updates. It does not tell you when your server is down, so keep an uptime monitor for that.
 
 = Does it touch my real orders or send emails to customers? =
 
@@ -89,19 +102,28 @@ Its settings, log, copies and the hidden test item are removed. Your orders and 
 
 == Screenshots ==
 
-1. Status: the last checkout test, check by check, and the update log.
-2. An update that broke checkout, rolled back, with the email that went out.
-3. Settings: alert emails, daily test, and what happens when no copy can be saved.
+1. Status: the last checkout test check by check, and the versions held back because they broke checkout.
+2. Settings: alert emails, daily test, and what happens when no copy can be saved.
 
 == External services ==
 
-The checkout test is a set of requests from your store to itself; no outside service is involved. The plugin sends no data anywhere while you use it. The one exception is optional: when you deactivate it, the Plugins screen asks why. Only if you click "Send & deactivate" does it send your chosen reason, your optional note (up to 500 characters) and the plugin, WordPress, WooCommerce and PHP versions to Tadrik's feedback service at ops.tadrik.com. It never sends your site address, your email address or any other personal data, and "Skip & deactivate" sends nothing. Privacy: https://tadrik.com/privacy.html.
+The checkout test is a set of requests from your store to itself; no outside service is involved. The plugin sends no data anywhere while you use it. The one exception is optional: when you deactivate it, the Plugins screen asks why. Only if you click "Send & deactivate" does it send your chosen reason, your optional note (up to 500 characters) and the plugin, WordPress, WooCommerce and PHP versions to Tadrik's feedback service at ops.tadrik.com. It never sends your site address, your email address or any other personal data, and "Skip & deactivate" sends nothing. Privacy: https://tadrik.com/privacy.
 
 == Privacy ==
 
-Rollback emails go through your own site's email (wp_mail) to the addresses you enter. Test orders are deleted right after each test and send no emails. The Plugins screen shows a short, optional question when you deactivate this plugin: why are you deactivating? Only if you click "Send & deactivate" does the plugin send your chosen reason, your optional note (up to 500 characters) and the plugin, WordPress, WooCommerce and PHP versions to Tadrik's feedback service at ops.tadrik.com. It never sends your site address, your email address or any other personal data, and "Skip & deactivate" sends nothing. Privacy: https://tadrik.com/privacy.html.
+Rollback emails go through your own site's email (wp_mail) to the addresses you enter. Test orders are deleted right after each test and send no emails. If you switch on the Payment Recovery module, it emails the billing address of an order that was placed through your checkout and not paid, about that order only, through your own site's email, and every email has a link to cancel the order. It stores on each order when reminders were sent and whether the link was opened. It adds no cookies of its own; when a guest opens a payment link, WooCommerce's own session cookie remembers their email address so its payment page doesn't ask for it again. The Plugins screen shows a short, optional question when you deactivate this plugin: why are you deactivating? Only if you click "Send & deactivate" does the plugin send your chosen reason, your optional note (up to 500 characters) and the plugin, WordPress, WooCommerce and PHP versions to Tadrik's feedback service at ops.tadrik.com. It never sends your site address, your email address or any other personal data, and "Skip & deactivate" sends nothing. Privacy: https://tadrik.com/privacy.
 
 == Changelog ==
+
+= 1.2.0 =
+* Fixed: a translation notice on every page load, and order look-ups on stores that still use the classic order tables.
+* New: when the daily checkout test passes again after a failure, you get a short "Checkout works again" email.
+
+= 1.1.0 =
+* Renamed Tadrik Monitor. The Safe Updates screen is now a tab of the Monitor page.
+* New optional module: Payment Recovery (the former separate plugin; its settings carry over). Off until you switch it on, unless the store already used the separate plugin.
+* The daily test email is now off for new installs. Stores that already saved the setting keep it.
+* Removed the Pro offer from the free plugin.
 
 = 0.1.3 =
 * Probe mode checks its token straight from the options table, so a wrong token no longer adds an entry to the options cache.
@@ -115,3 +137,13 @@ Rollback emails go through your own site's email (wp_mail) to the addresses you 
 
 = 0.1.0 =
 * First version: a copy before each plugin and theme update, a test order through checkout after it, rollback and an email when checkout broke, held-back versions, a daily checkout test.
+
+== Also from Tadrik ==
+
+* [Tadrik Restock: low stock and dead stock email report](https://wordpress.org/plugins/tadrik-stock-digest/)
+* [Tadrik Offers: conditional payment and shipping rules](https://wordpress.org/plugins/tadrik-checkout-rules/)
+* [Tadrik Wholesale: emailed purchase orders to draft orders](https://wordpress.org/plugins/tadrik-po-inbox/)
+
+== About Tadrik ==
+
+Part of the Tadrik growth toolkit: free tools for online stores, each free to use in full. Pro upgrades are available with one Tadrik account. https://tadrik.com

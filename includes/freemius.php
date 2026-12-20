@@ -1,6 +1,6 @@
 <?php
 /**
- * Freemius (licensing, Pro trial, checkout) for Tadrik Safe Updates.
+ * Freemius (licensing, checkout) for Tadrik Safe Updates.
  *
  * Works with or without the SDK:
  * - No `freemius/` folder (or no product id yet): tadrik_safe_updates_fs() returns false and the plugin runs as the free build.
@@ -57,10 +57,6 @@ if ( ! function_exists( 'tadrik_safe_updates_fs' ) ) {
 				'has_premium_version' => true,
 				'has_addons'          => false,
 				'has_paid_plans'      => true,
-				'trial'               => array(
-					'days'               => 14,
-					'is_require_payment' => false,
-				),
 				'menu'                => array(
 					'slug'    => 'tadrik-safe-updates',
 					'parent'  => array(

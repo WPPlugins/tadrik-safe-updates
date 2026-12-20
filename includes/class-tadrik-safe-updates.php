@@ -26,9 +26,11 @@ final class Tadrik_Safe_Updates {
 		'class-tadrik-safe-updates-backup.php',
 		'class-tadrik-safe-updates-notifier.php',
 		'class-tadrik-safe-updates-guard.php',
+		'class-tadrik-safe-updates-quiet.php',
 		'class-tadrik-safe-updates-admin.php',
 		'class-tadrik-safe-updates-review-ask.php',
 		'class-tadrik-safe-updates-survey.php',
+		'class-tadrik-safe-updates-modules.php',
 	);
 
 	/**
@@ -46,6 +48,7 @@ final class Tadrik_Safe_Updates {
 	const PARTS = array(
 		'probe-mode' => 'always',
 		'guard'      => 'always',
+		'quiet'      => 'always',
 		'admin'      => 'admin',
 		'review-ask' => 'admin',
 		'survey'     => 'admin',
@@ -95,6 +98,14 @@ final class Tadrik_Safe_Updates {
 		$this->boot_pro();
 		$this->start_parts();
 
+		// Modules (Payment Recovery) start after the Pro loader has registered itself.
+		if ( class_exists( 'Tadrik_Safe_Updates_Modules' ) ) {
+			add_action( 'plugins_loaded', array( 'Tadrik_Safe_Updates_Modules', 'boot' ), 20 );
+		}
+
+		require_once TADRIK_SAFE_UPDATES_DIR . 'includes/class-tadrik-safe-updates-value-config.php';
+		Tadrik_Safe_Updates_Value_Config::init();
+
 		if ( is_admin() ) {
 			require_once TADRIK_SAFE_UPDATES_DIR . 'includes/tadrik/class-tadrik-safe-updates-more-tools.php';
 			require_once TADRIK_SAFE_UPDATES_DIR . 'includes/class-tadrik-safe-updates-menu.php';
@@ -112,7 +123,7 @@ final class Tadrik_Safe_Updates {
 	 * @return array
 	 */
 	public function action_links( $links ) {
-		$link = '<a href="' . esc_url( Tadrik_Safe_Updates_Menu::url() ) . '">' . esc_html__( 'Safe Updates', 'tadrik-safe-updates' ) . '</a>';
+		$link = '<a href="' . esc_url( Tadrik_Safe_Updates_Menu::url() ) . '">' . esc_html__( 'Monitor', 'tadrik-safe-updates' ) . '</a>';
 		array_unshift( $links, $link );
 		return $links;
 	}

@@ -25,6 +25,19 @@ final class Tadrik_Safe_Updates_Uninstall {
 		'tadrik_safe_updates_blocked',
 		'tadrik_safe_updates_product_id',
 		'tadrik_safe_updates_review_ask',
+		'tadrik_safe_updates_modules',
+	);
+
+	/**
+	 * Options of the Payment Recovery module (the former separate plugin).
+	 */
+	const RECOVERY_OPTIONS = array(
+		'tadrik_payment_recovery_settings',
+		'tadrik_payment_recovery_stats',
+		'tadrik_payment_recovery_activated',
+		'tadrik_payment_recovery_secret',
+		'tadrik_payment_recovery_lock',
+		'tadrik_payment_recovery_weekly_sent',
 	);
 
 	/**
@@ -46,6 +59,9 @@ final class Tadrik_Safe_Updates_Uninstall {
 	 * Delete the options on the current site.
 	 */
 	private static function run_site() {
+		require_once __DIR__ . '/class-tadrik-safe-updates-value.php';
+		Tadrik_Safe_Updates_Value::uninstall();
+
 		// The hidden test item is the plugin's own, not the store's.
 		$product_id = (int) get_option( 'tadrik_safe_updates_product_id', 0 );
 		if ( $product_id > 0 && 'product' === get_post_type( $product_id ) ) {
@@ -53,6 +69,7 @@ final class Tadrik_Safe_Updates_Uninstall {
 		}
 		wp_clear_scheduled_hook( 'tadrik_safe_updates_daily' );
 		wp_clear_scheduled_hook( 'tadrik_safe_updates_baseline' );
+		wp_clear_scheduled_hook( 'tadrik_safe_updates_quiet' );
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test-run token options by prefix.
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'tadrik_safe_updates_probe_' ) . '%' ) );
@@ -62,6 +79,15 @@ final class Tadrik_Safe_Updates_Uninstall {
 		Tadrik_Safe_Updates_Backup::remove_all();
 		foreach ( self::OPTIONS as $option ) {
 			delete_option( $option );
+		}
+
+		// The Payment Recovery module's data. A separate Payment Recovery plugin that is still installed keeps its own.
+		if ( ! defined( 'TADRIK_PAYMENT_RECOVERY_VERSION' ) ) {
+			foreach ( self::RECOVERY_OPTIONS as $option ) {
+				delete_option( $option );
+			}
+			wp_clear_scheduled_hook( 'tadrik_payment_recovery_scan' );
+			wp_clear_scheduled_hook( 'tadrik_payment_recovery_weekly' );
 		}
 	}
 }

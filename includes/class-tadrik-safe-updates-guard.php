@@ -304,12 +304,12 @@ final class Tadrik_Safe_Updates_Guard {
 		$run     = Tadrik_Safe_Updates_Runner::run();
 		$verdict = $this->store_run( $run );
 		$state   = Tadrik_Safe_Updates_Settings::state();
-		if ( Tadrik_Safe_Updates_Verdict::FAIL === $verdict['status'] ) {
-			if ( empty( $state['daily_alerted'] ) ) {
-				Tadrik_Safe_Updates_Notifier::daily_failed( $verdict['broken'] );
-				Tadrik_Safe_Updates_Settings::set_state( 'daily_alerted', time() );
-			}
-		} elseif ( ! empty( $state['daily_alerted'] ) ) {
+		$action  = Tadrik_Safe_Updates_Policy::daily_alert_action( $verdict['status'], empty( $state['daily_alerted'] ) ? 0 : (int) $state['daily_alerted'] );
+		if ( 'alert' === $action ) {
+			Tadrik_Safe_Updates_Notifier::daily_failed( $verdict['broken'] );
+			Tadrik_Safe_Updates_Settings::set_state( 'daily_alerted', time() );
+		} elseif ( 'recovered' === $action ) {
+			Tadrik_Safe_Updates_Notifier::daily_recovered( (int) $state['daily_alerted'] );
 			Tadrik_Safe_Updates_Settings::set_state( 'daily_alerted', null );
 		}
 	}

@@ -62,6 +62,27 @@ final class Tadrik_Safe_Updates_Notifier {
 	}
 
 	/**
+	 * No order for the chosen number of hours. Holds no customer data.
+	 *
+	 * @param int $hours Chosen hours.
+	 * @param int $last  Time of the newest order, 0 when there is none.
+	 * @return bool Sent.
+	 */
+	public static function no_orders( $hours, $last ) {
+		/* translators: 1: site name, 2: number of hours. */
+		$subject = sprintf( _n( '[%1$s] No orders in the last %2$d hour', '[%1$s] No orders in the last %2$d hours', $hours, 'tadrik-safe-updates' ), self::site(), $hours );
+		/* translators: %d: number of hours. */
+		$lines = array( sprintf( _n( 'Your store has not received an order in at least %d hour.', 'Your store has not received an order in at least %d hours.', $hours, 'tadrik-safe-updates' ), $hours ) );
+		if ( $last > 0 ) {
+			/* translators: %s: date and time. */
+			$lines[] = sprintf( __( 'Last order: %s', 'tadrik-safe-updates' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $last ) );
+		}
+		$lines[] = '';
+		$lines[] = __( 'It may just be a quiet spell. To rule out a problem, open your checkout and try a payment, or press "Run a test now" in Monitor.', 'tadrik-safe-updates' );
+		return self::send( $subject, $lines );
+	}
+
+	/**
 	 * An update ran but checkout could not be tested.
 	 *
 	 * @param array $entry Log entry.
@@ -95,6 +116,23 @@ final class Tadrik_Safe_Updates_Notifier {
 	}
 
 	/**
+	 * The daily test passes again after it had failed and an alert went out.
+	 *
+	 * @param int $since Time of the failure alert.
+	 * @return bool Sent.
+	 */
+	public static function daily_recovered( $since ) {
+		/* translators: %s: site name. */
+		$subject = sprintf( __( '[%s] Checkout works again', 'tadrik-safe-updates' ), self::site() );
+		$lines   = array(
+			__( 'The daily checkout test passes again.', 'tadrik-safe-updates' ),
+			/* translators: %s: date and time of the earlier failure alert. */
+			sprintf( __( 'You were alerted at %s that it had stopped working. Nothing more to do.', 'tadrik-safe-updates' ), wp_date( 'Y-m-d H:i', (int) $since ) ),
+		);
+		return self::send( $subject, $lines );
+	}
+
+	/**
 	 * Send to the alert addresses.
 	 *
 	 * @param string $subject Subject.
@@ -102,12 +140,19 @@ final class Tadrik_Safe_Updates_Notifier {
 	 * @return bool
 	 */
 	private static function send( $subject, array $lines ) {
+		$body    = $lines;
 		$lines[] = '';
 		// Not the menu class: it is loaded in wp-admin only, and alerts also go out from cron and WP-CLI.
 		$lines[] = __( 'Details and the update log:', 'tadrik-safe-updates' ) . ' ' . admin_url( 'admin.php?page=tadrik-safe-updates' );
 		$lines[] = '';
 		$lines[] = '-- ' . __( 'Tadrik Safe Updates', 'tadrik-safe-updates' );
-		return (bool) wp_mail( Tadrik_Safe_Updates_Settings::recipients(), $subject, implode( "\n", $lines ) );
+		$sent = (bool) wp_mail( Tadrik_Safe_Updates_Settings::recipients(), $subject, implode( "\n", $lines ) );
+		/**
+		 * Same alert, for channels such as Slack (the Pro build listens; the free build sends email only).
+		 * Called with the lines before the footer, which has the admin link.
+		 */
+		do_action( 'tadrik_safe_updates_alert', $subject, $body );
+		return $sent;
 	}
 
 	/**

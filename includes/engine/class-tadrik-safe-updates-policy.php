@@ -145,4 +145,18 @@ final class Tadrik_Safe_Updates_Policy {
 		array_unshift( $log, $entry );
 		return array_slice( $log, 0, max( 1, (int) $max ) );
 	}
+
+	/**
+	 * What the daily test result means for alerts: one failure alert until it passes again, then one "works again".
+	 *
+	 * @param string $status  Verdict status: pass, fail or inconclusive.
+	 * @param int    $alerted Time the open failure alert went out, or 0 when none is open.
+	 * @return string 'alert', 'recovered' or 'none'.
+	 */
+	public static function daily_alert_action( $status, $alerted ) {
+		if ( 'fail' === $status ) {
+			return $alerted ? 'none' : 'alert';
+		}
+		return ( 'pass' === $status && $alerted ) ? 'recovered' : 'none';
+	}
 }

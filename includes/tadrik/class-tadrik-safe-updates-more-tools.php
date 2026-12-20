@@ -58,8 +58,8 @@ final class Tadrik_Safe_Updates_More_Tools {
 			),
 			array(
 				'slug'     => 'tadrik-safe-updates',
-				'name'     => 'Tadrik Safe Updates',
-				'line'     => __( 'A test order after every update; rolls back what breaks.', 'tadrik-safe-updates' ),
+				'name'     => 'Tadrik Monitor',
+				'line'     => __( 'Tests checkout after every update, rolls back what breaks, and can email customers a link to finish a failed payment.', 'tadrik-safe-updates' ),
 				'url'      => 'https://tadrik.com/safe-updates/',
 				'constant' => 'TADRIK_SAFE_UPDATES_VERSION',
 				'listed'   => false,

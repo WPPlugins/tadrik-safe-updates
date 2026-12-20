@@ -28,8 +28,8 @@ final class Tadrik_Safe_Updates_Menu {
 	public function add_menu() {
 		add_submenu_page(
 			'woocommerce',
-			__( 'Safe Updates', 'tadrik-safe-updates' ),
-			__( 'Safe Updates', 'tadrik-safe-updates' ),
+			__( 'Tadrik Monitor', 'tadrik-safe-updates' ),
+			__( 'Monitor', 'tadrik-safe-updates' ),
 			self::CAPABILITY,
 			self::SLUG,
 			array( $this, 'render' )
@@ -62,7 +62,7 @@ final class Tadrik_Safe_Updates_Menu {
 	 */
 	private function tabs() {
 		$tabs = array(
-			'main'     => __( 'Status', 'tadrik-safe-updates' ),
+			'main'     => __( 'Safe Updates', 'tadrik-safe-updates' ),
 			'settings' => __( 'Settings', 'tadrik-safe-updates' ),
 		);
 
@@ -98,10 +98,10 @@ final class Tadrik_Safe_Updates_Menu {
 		}
 
 		echo '<div class="wrap">';
-		echo '<h1>' . esc_html__( 'Safe Updates', 'tadrik-safe-updates' ) . '</h1>';
+		echo '<h1>' . esc_html__( 'Monitor', 'tadrik-safe-updates' ) . '</h1>';
 		echo '<p>' . esc_html__( 'Tests your checkout after every plugin and theme update and rolls the update back if checkout breaks.', 'tadrik-safe-updates' ) . '</p>';
 
-		echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Safe Updates', 'tadrik-safe-updates' ) . '">';
+		echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Monitor', 'tadrik-safe-updates' ) . '">';
 		foreach ( $tabs as $slug => $label ) {
 			printf(
 				'<a href="%1$s" class="nav-tab%2$s"%3$s>%4$s</a>',
